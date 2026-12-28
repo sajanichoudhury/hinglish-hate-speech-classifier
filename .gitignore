@@ -1,0 +1,21 @@
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# IDE files
+.vscode/
+
+# Environment variables
+.env
+
+# Temporary files
+*.log
+.DS_Store
+
+# Dataset files
+data/

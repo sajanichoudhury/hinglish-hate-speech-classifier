@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hinglish Message Checker</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+:root {
+    --bg: #100710;
+    --panel: #211020;
+    --field: #150b17;
+    --pink: #d85b9c;
+    --text: #f8edf5;
+    --muted: #bca9b9;
+    --border: #493047;
+    --green: #82d9ae;
+    --red: #ff9999;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px 16px;
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(circle at 15% 15%, #451b3d 0, transparent 35%),
+        radial-gradient(circle at 85% 85%, #35112f 0, transparent 35%),
+        var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+}
+
+main {
+    width: min(650px, 100%);
+    padding: clamp(25px, 6vw, 48px);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 0 25px 70px #0008;
+}
+
+.tag {
+    width: fit-content;
+    margin: 0 auto 18px;
+    padding: 6px 13px;
+    border: 1px solid #d85b9c55;
+    border-radius: 30px;
+    color: var(--pink);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 0;
+    text-align: center;
+    font: 700 clamp(30px, 6vw, 42px) 'Playfair Display', serif;
+}
+
+p {
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.6;
+}
+
+.description {
+    margin: 12px 0 30px;
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+textarea {
+    display: block;
+    width: 100%;
+    min-height: 155px;
+    padding: 17px;
+    resize: vertical;
+    background: var(--field);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+textarea:focus {
+    outline: 2px solid #d85b9c55;
+    border-color: var(--pink);
+}
+
+textarea::placeholder {
+    color: #826f81;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+button {
+    cursor: pointer;
+    font: inherit;
+}
+
+#check {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--pink);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+#check:hover {
+    filter: brightness(1.12);
+}
+
+#check:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.examples {
+    margin-top: 24px;
+}
+
+.example-title {
+    margin-bottom: 11px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.example-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.example-buttons button {
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    background: transparent;
+    color: var(--text);
+    font-size: 12px;
+}
+
+.example-buttons button:hover {
+    border-color: var(--pink);
+}
+
+#result {
+    margin-top: 28px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: #160c18;
+}
+
+#result[hidden] {
+    display: none;
+}
+
+.result-label {
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#verdict {
+    margin: 9px 0;
+    text-align: center;
+    font: 700 27px 'Playfair Display', serif;
+}
+
+.ok #verdict {
+    color: var(--green);
+}
+
+.bad #verdict {
+    color: var(--red);
+}
+
+.unsure #verdict {
+    color: #eacb81;
+}
+
+#scores {
+    margin-top: 22px;
+}
+
+.score {
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+.score-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+progress {
+    width: 100%;
+    height: 7px;
+    appearance: none;
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+    background: #382639;
+}
+
+progress::-webkit-progress-value {
+    background: var(--pink);
+    border-radius: 10px;
+}
+
+progress::-moz-progress-bar {
+    background: var(--pink);
+}
+
+.notice {
+    margin: 20px 0 0;
+    font-size: 11px;
+}
+
+footer {
+    margin-top: 25px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+:focus-visible {
+    outline: 2px solid var(--pink);
+    outline-offset: 3px;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+    <div class="tag">NLP · Machine Learning</div>
+
+    <h1>Hinglish Message Checker</h1>
+
+    <p class="description">
+        A machine learning experiment that analyses Hinglish messages
+        and predicts whether they contain hate speech.
+    </p>
+
+    <label for="text">Enter your message</label>
+
+    <textarea
+        id="text"
+        maxlength="2000"
+        placeholder="Type your Hinglish message here..."
+    ></textarea>
+
+    <div class="row">
+        <span><span id="count">0</span>/2000 characters</span>
+        <span>Ctrl + Enter to check</span>
+    </div>
+
+    <button id="check">Analyse Message</button>
+
+    <div class="examples">
+        <div class="example-title">Try an example</div>
+
+        <div class="example-buttons">
+            <button>Kal movie dekhne chalein?</button>
+            <button>Tum bilkul bekaar ho</button>
+        </div>
+    </div>
+
+    <section id="result" aria-live="polite" hidden>
+        <div class="result-label">Prediction result</div>
+        <div id="verdict"></div>
+        <div id="scores"></div>
+        <p class="notice">
+            Experimental model result only. Predictions may be incorrect,
+            particularly with sarcasm, context, or ambiguous language.
+        </p>
+    </section>
+
+    <footer>
+        Built using Python, FastAPI and Naive Bayes.<br>
+        This tool is experimental and should not be used to judge people.
+    </footer>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const box = $("text");
+const button = $("check");
+const result = $("result");
+
+const nice = name => {
+    return name
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, c => c.toUpperCase());
+};
+
+const count = () => {
+    $("count").textContent = box.value.length;
+};
+
+box.addEventListener("input", () => {
+    count();
+    result.hidden = true;
+});
+
+box.addEventListener("keydown", e => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        button.click();
+    }
+});
+
+document.querySelectorAll(".example-buttons button").forEach(b => {
+    b.onclick = () => {
+        box.value = b.textContent;
+        count();
+        button.click();
+    };
+});
+
+button.onclick = async () => {
+    if (button.disabled) return;
+
+    const text = box.value.trim();
+
+    if (!text) {
+        box.focus();
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Analysing...";
+
+    $("scores").replaceChildren();
+
+    try {
+        const res = await fetch(
+            "http://127.0.0.1:8000/predict",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ text })
+            }
+        );
+
+        if (!res.ok) {
+            throw new Error("API request failed");
+        }
+
+        const data = await res.json();
+
+        const maxScore = Math.max(...Object.values(data.scores));
+
+        const isHate = data.label === "hate";
+        const isNonHate = data.label === "non_hate";
+
+        result.className = isHate ? "bad" : "ok";
+
+        if (maxScore < 0.6) {
+            result.className = "unsure";
+            $("verdict").textContent = "Uncertain Prediction";
+        } else {
+            $("verdict").textContent = isHate
+                ? "Hate Speech Detected"
+                : isNonHate
+                    ? "Non-Hate Speech"
+                    : nice(data.label);
+        }
+
+        for (const [name, value] of Object.entries(data.scores)) {
+            const row = document.createElement("div");
+            row.className = "score";
+
+            const head = document.createElement("div");
+            head.className = "score-head";
+
+            const label = document.createElement("span");
+            label.textContent = nice(name);
+
+            const percentage = document.createElement("span");
+            percentage.textContent = (value * 100).toFixed(1) + "%";
+
+            head.append(label, percentage);
+
+            const bar = document.createElement("progress");
+            bar.max = 1;
+            bar.value = value;
+            bar.setAttribute("aria-label", nice(name));
+
+            row.append(head, bar);
+            $("scores").append(row);
+        }
+
+    } catch (error) {
+        result.className = "bad";
+        $("verdict").textContent =
+            "Unable to connect. Check whether the API is running.";
+    } finally {
+        result.hidden = false;
+        button.disabled = false;
+        button.textContent = "Analyse Message";
+    }
+};
+</script>
+
+</body>
+</html>
